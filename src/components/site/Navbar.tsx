@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, History } from "lucide-react";
 import { Logo } from "./Logo";
 
 const links = [
@@ -10,7 +10,11 @@ const links = [
   { label: "Contact", href: "#contact" },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenHistory: () => void;
+}
+
+export function Navbar({ onOpenHistory }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -47,6 +51,13 @@ export function Navbar() {
             ))}
           </ul>
           <div className="hidden md:flex items-center gap-2">
+            <button
+              onClick={onOpenHistory}
+              className="group inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition hover:bg-white/10"
+            >
+              <History className="h-4 w-4" />
+              History
+            </button>
             <a
               href="#login"
               className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition"
@@ -73,6 +84,18 @@ export function Navbar() {
         {open && (
           <div className="md:hidden mt-2 mx-2 rounded-2xl glass p-3">
             <ul className="flex flex-col">
+              <li>
+                <button
+                  onClick={() => {
+                    onOpenHistory();
+                    setOpen(false);
+                  }}
+                  className="w-full text-left block rounded-xl px-4 py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 flex items-center gap-2"
+                >
+                  <History className="h-4 w-4" />
+                  History
+                </button>
+              </li>
               {links.map((l) => (
                 <li key={l.href}>
                   <a

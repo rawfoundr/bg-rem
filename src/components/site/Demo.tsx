@@ -1,10 +1,51 @@
-import { useRef, useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
+import { Download } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { Uploader } from "./Uploader";
 
-export function Demo() {
+interface DemoProps {
+  initialSelectedImage?: string | null;
+  initialProcessedImage?: string | null;
+  onSelectedImageChange?: (url: string | null) => void;
+  onProcessedImageChange?: (url: string | null) => void;
+}
+
+export function Demo({ 
+  initialSelectedImage = null, 
+  initialProcessedImage = null,
+  onSelectedImageChange,
+  onProcessedImageChange
+}: DemoProps) {
   const [pos, setPos] = useState(52);
+  const [selectedImage, setSelectedImage] = useState<string | null>(initialSelectedImage);
+  const [processedImage, setProcessedImage] = useState<string | null>(initialProcessedImage);
   const ref = useRef<HTMLDivElement>(null);
+
+  // Sync state when initial props change
+  useEffect(() => {
+    setSelectedImage(initialSelectedImage);
+  }, [initialSelectedImage]);
+
+  useEffect(() => {
+    setProcessedImage(initialProcessedImage);
+  }, [initialProcessedImage]);
+
+  const handleDownload = async () => {
+    if (!processedImage) return;
+    try {
+      const response = await fetch(processedImage);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'bg-removed.png';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading:', error);
+      alert('Error downloading image');
+    }
+  };
 
   const onMove = (clientX: number) => {
     const el = ref.current;
@@ -50,7 +91,7 @@ export function Demo() {
                 backgroundSize: "24px 24px",
               }}
             >
-              <img src={logo} alt="After" className="h-64 w-64 object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]" />
+              <img src={processedImage || selectedImage || logo} alt="After" className="h-64 w-64 object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]" />
             </div>
             {/* BEFORE clipped */}
             <div
@@ -61,7 +102,7 @@ export function Demo() {
                   "linear-gradient(135deg, oklch(0.32 0.02 260), oklch(0.18 0.01 260))",
               }}
             >
-              <img src={logo} alt="Before" className="h-64 w-64 object-contain opacity-95" />
+              <img src={selectedImage || logo} alt="Before" className="h-64 w-64 object-contain opacity-95" />
             </div>
 
             {/* Divider */}
@@ -98,12 +139,28 @@ export function Demo() {
               Powered by BG Rem's edge-refinement engine.
             </p>
             <div className="flex items-center gap-2">
-              <button className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs hover:bg-white/10 transition">
-                <Upload className="h-3.5 w-3.5" /> Upload
-              </button>
-              <button className="inline-flex items-center gap-2 rounded-full bg-white text-black px-4 py-2 text-xs font-medium hover:scale-[1.02] transition">
-                <Download className="h-3.5 w-3.5" /> Download PNG
-              </button>
+              <Uploader
+                buttonText="Upload"
+                buttonVariant="secondary"
+                onImageSelect={(_, url) => {
+                  setSelectedImage(url);
+                  setProcessedImage(null);
+                  onSelectedImageChange?.(url);
+                  onProcessedImageChange?.(null);
+                }}
+                onBackgroundRemoved={(url) => {
+                  setProcessedImage(url);
+                  onProcessedImageChange?.(url);
+                }}
+              />
+              {processedImage && (
+                <button 
+                  onClick={handleDownload}
+                  className="inline-flex items-center gap-2 rounded-full bg-white text-black px-4 py-2 text-xs font-medium hover:scale-[1.02] transition">
+                  <Download className="h-3.5 w-3.5" />
+                  Download PNG
+                </button>
+              )}
             </div>
           </div>
         </div>

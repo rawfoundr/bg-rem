@@ -1,8 +1,51 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Upload } from "lucide-react";
+import { ArrowRight, Sparkles, Download } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { Uploader } from "./Uploader";
 
-export function Hero() {
+interface HeroProps {
+  initialSelectedImage?: string | null;
+  initialProcessedImage?: string | null;
+  onSelectedImageChange?: (url: string | null) => void;
+  onProcessedImageChange?: (url: string | null) => void;
+}
+
+export function Hero({ 
+  initialSelectedImage = null, 
+  initialProcessedImage = null,
+  onSelectedImageChange,
+  onProcessedImageChange
+}: HeroProps) {
+  const [selectedImage, setSelectedImage] = useState<string | null>(initialSelectedImage);
+  const [processedImage, setProcessedImage] = useState<string | null>(initialProcessedImage);
+
+  // Sync state when initial props change
+  useEffect(() => {
+    setSelectedImage(initialSelectedImage);
+  }, [initialSelectedImage]);
+
+  useEffect(() => {
+    setProcessedImage(initialProcessedImage);
+  }, [initialProcessedImage]);
+
+  const handleDownload = async () => {
+    if (!processedImage) return;
+    try {
+      const response = await fetch(processedImage);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'bg-removed.png';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading:', error);
+      alert('Error downloading image');
+    }
+  };
+
   return (
     <section id="top" className="relative overflow-hidden pt-40 pb-24 md:pt-48 md:pb-32">
       {/* Ambient background */}
@@ -48,20 +91,38 @@ export function Hero() {
           transition={{ duration: 0.7, delay: 0.25 }}
           className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3"
         >
-          <a
-            href="#demo"
-            className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
-          >
-            <Upload className="h-4 w-4" />
-            Upload an image
-          </a>
-          <a
-            href="#features"
-            className="group inline-flex items-center gap-2 rounded-full glass px-6 py-3 text-sm font-medium transition hover:bg-white/10"
-          >
-            Explore features
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </a>
+          <Uploader
+            buttonText="Upload an image"
+            buttonVariant="primary"
+            onImageSelect={(_, url) => {
+              setSelectedImage(url);
+              setProcessedImage(null);
+              onSelectedImageChange?.(url);
+              onProcessedImageChange?.(null);
+            }}
+            onBackgroundRemoved={(url) => {
+              setProcessedImage(url);
+              onProcessedImageChange?.(url);
+            }}
+          />
+          {processedImage && (
+            <button
+              onClick={handleDownload}
+              className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
+            >
+              <Download className="h-4 w-4" />
+              Download PNG
+            </button>
+          )}
+          {!selectedImage && (
+            <a
+              href="#features"
+              className="group inline-flex items-center gap-2 rounded-full glass px-6 py-3 text-sm font-medium transition hover:bg-white/10"
+            >
+              Explore features
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          )}
         </motion.div>
 
         {/* Live preview card */}
@@ -96,7 +157,7 @@ export function Hero() {
                   }}
                 >
                   <img
-                    src={logo}
+                    src={selectedImage || logo}
                     alt="Original image"
                     className="h-56 w-56 object-contain opacity-95"
                   />
@@ -113,7 +174,7 @@ export function Hero() {
                   }}
                 >
                   <img
-                    src={logo}
+                    src={processedImage || selectedImage || logo}
                     alt="Background removed"
                     className="h-56 w-56 object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
                   />
