@@ -93,6 +93,7 @@ export function Uploader({
   }, [imagePreview]);
 
   const removeBackground = useCallback(async () => {
+    console.log("Remove Background clicked");
     if (!selectedFile) return;
     
     setIsProcessing(true);
