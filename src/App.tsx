@@ -1,13 +1,21 @@
 import { useState, useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { BeforeAfterSlider } from './components/BeforeAfterSlider';
 import { PricingSection } from './components/PricingSection';
 import { FAQSection } from './components/FAQSection';
 import { Footer } from './components/Footer';
+import { openRazorpayCheckout } from './utils/razorpay';
+import { PrivacyPolicy } from './components/legal/PrivacyPolicy';
+import { TermsAndConditions } from './components/legal/TermsAndConditions';
+import { RefundPolicy } from './components/legal/RefundPolicy';
+import { ShippingPolicy } from './components/legal/ShippingPolicy';
+import { ContactUs } from './components/legal/ContactUs';
 import { 
   Upload, 
   Layers, 
+
   Check, 
   Sparkles, 
   Download, 
@@ -33,7 +41,32 @@ interface HistoryItem {
   timestamp: number;
 }
 
-function App() {
+function HomePage() {
+  const location = useLocation();
+
+  // Scroll to element if URL hash matches (useful for navigating from legal pages back to sections)
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.substring(1);
+      const element = document.getElementById(id);
+      if (element) {
+        const timer = setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [location]);
+
+  const handleUpgradeToPro = () => {
+    openRazorpayCheckout({
+      amountInRupees: 99,
+      onSuccess: (paymentId) => {
+        alert(`Upgrade Successful! Payment ID: ${paymentId}. Welcome to BG Rem Pro!`);
+      }
+    });
+  };
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [processedUrl, setProcessedUrl] = useState<string | null>(null);
@@ -678,7 +711,7 @@ function App() {
         </section>
 
         {/* PRICING SECTION */}
-        <PricingSection />
+        <PricingSection onUpgradeClick={handleUpgradeToPro} />
 
         {/* FAQ SECTION */}
         <FAQSection />
@@ -698,6 +731,19 @@ function App() {
         onDelete={handleDeleteHistoryItem}
       />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsAndConditions />} />
+      <Route path="/refund" element={<RefundPolicy />} />
+      <Route path="/shipping" element={<ShippingPolicy />} />
+      <Route path="/contact" element={<ContactUs />} />
+    </Routes>
   );
 }
 

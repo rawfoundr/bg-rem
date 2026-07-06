@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { History as HistoryIcon, LogIn, Sparkles } from 'lucide-react';
 
 interface NavbarProps {
@@ -8,6 +9,8 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenHistory, historyCount }) => {
   const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -18,11 +21,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenHistory, historyCount }) =
   }, []);
 
   const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    if (location.pathname === '/') {
+      const element = document.getElementById(id);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      navigate(`/#${id}`);
     }
   };
+
 
   return (
     <nav
@@ -33,7 +41,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenHistory, historyCount }) =
       } border flex items-center justify-between`}
     >
       {/* Left: Logo */}
-      <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+      <div 
+        className="flex items-center gap-2.5 cursor-pointer" 
+        onClick={() => {
+          if (location.pathname === '/') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            navigate('/');
+          }
+        }}
+      >
         <img
           src="/Logo.png"
           alt="BG Rem Logo"

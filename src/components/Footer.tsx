@@ -1,13 +1,22 @@
 import React from 'react';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 
 export const Footer: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    if (location.pathname === '/') {
+      const element = document.getElementById(id);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      navigate(`/#${id}`);
     }
   };
+
 
   return (
     <footer className="border-t border-white/5 bg-black/40 backdrop-blur-md py-16 px-6 relative mt-16">
@@ -34,8 +43,8 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-xs font-semibold text-white/80 uppercase tracking-widest mb-4">Company</h4>
             <ul className="space-y-2 text-xs text-white/40">
-              <li><a href="#about" className="hover:text-white transition-colors duration-200">About</a></li>
-              <li><button onClick={() => scrollToSection('contact')} className="hover:text-white transition-colors duration-200">Contact</button></li>
+              <li><button onClick={() => scrollToSection('features')} className="hover:text-white transition-colors duration-200">About</button></li>
+              <li><Link to="/contact" className="hover:text-white transition-colors duration-200">Contact Us</Link></li>
             </ul>
           </div>
 
@@ -52,8 +61,10 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-xs font-semibold text-white/80 uppercase tracking-widest mb-4">Legal</h4>
             <ul className="space-y-2 text-xs text-white/40">
-              <li><a href="#privacy" className="hover:text-white transition-colors duration-200">Privacy Policy</a></li>
-              <li><a href="#terms" className="hover:text-white transition-colors duration-200">Terms of Service</a></li>
+              <li><Link to="/privacy" className="hover:text-white transition-colors duration-200">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="hover:text-white transition-colors duration-200">Terms & Conditions</Link></li>
+              <li><Link to="/refund" className="hover:text-white transition-colors duration-200">Refund & Cancellation</Link></li>
+              <li><Link to="/shipping" className="hover:text-white transition-colors duration-200">Shipping & Delivery</Link></li>
             </ul>
           </div>
         </div>

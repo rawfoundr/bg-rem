@@ -1,7 +1,12 @@
 import React from 'react';
 import { Check, Sparkles } from 'lucide-react';
 
-export const PricingSection: React.FC = () => {
+interface PricingSectionProps {
+  onUpgradeClick?: () => void;
+}
+
+export const PricingSection: React.FC<PricingSectionProps> = ({ onUpgradeClick }) => {
+
   return (
     <section id="pricing" className="py-24 relative overflow-hidden">
       {/* Decorative soft glowing backdrops */}
@@ -117,7 +122,10 @@ export const PricingSection: React.FC = () => {
               </ul>
             </div>
 
-            <button className="w-full py-3 rounded-full bg-white hover:bg-white/95 text-black font-bold text-xs tracking-wide transition-all duration-200 active:scale-95 shadow-[0_4px_24px_rgba(255,255,255,0.12)] glass-shimmer">
+            <button 
+              onClick={onUpgradeClick}
+              className="w-full py-3 rounded-full bg-white hover:bg-white/95 text-black font-bold text-xs tracking-wide transition-all duration-200 active:scale-95 shadow-[0_4px_24px_rgba(255,255,255,0.12)] glass-shimmer"
+            >
               Upgrade to Pro
             </button>
           </div>
