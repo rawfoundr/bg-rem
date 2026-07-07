@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { HistoryDrawer } from './components/HistoryDrawer';
+import { DashboardModal } from './components/DashboardModal';
 import { BeforeAfterSlider } from './components/BeforeAfterSlider';
 import { PricingSection } from './components/PricingSection';
 import { FAQSection } from './components/FAQSection';
@@ -43,6 +45,8 @@ interface HistoryItem {
 
 function HomePage() {
   const location = useLocation();
+  const { user, credits, decrementCredits, upgradeToPro } = useAuth();
+  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
 
   // Scroll to element if URL hash matches (useful for navigating from legal pages back to sections)
   useEffect(() => {
@@ -63,6 +67,9 @@ function HomePage() {
       amountInRupees: 99,
       onSuccess: (paymentId) => {
         alert(`Upgrade Successful! Payment ID: ${paymentId}. Welcome to BG Rem Pro!`);
+        if (user) {
+          upgradeToPro().catch(console.error);
+        }
       }
     });
   };
@@ -203,6 +210,12 @@ function HomePage() {
   // Main Background Removal Function (AI with Canvas chroma-key fallback)
   const handleRemoveBackground = async () => {
     if (!originalUrl || !imageFile) return;
+
+    if (user && credits <= 0) {
+      alert("You have run out of credits. Please upgrade to Pro to continue removing backgrounds!");
+      setIsDashboardOpen(true);
+      return;
+    }
 
     setIsProcessing(true);
     setProgress(5);
@@ -420,6 +433,10 @@ function HomePage() {
     }
     const sliced = updated.slice(0, 10);
     setHistoryList(sliced);
+
+    if (user) {
+      decrementCredits().catch(console.error);
+    }
   };
 
   const handleDownload = async () => {
@@ -554,7 +571,11 @@ function HomePage() {
       <div className="absolute top-[250px] left-1/2 -translate-x-1/2 w-full max-w-5xl h-[450px] radial-glow-hero pointer-events-none z-0" />
 
       {/* Floating Glass Navigation */}
-      <Navbar onOpenHistory={() => setIsHistoryOpen(true)} historyCount={historyList.length} />
+      <Navbar 
+        onOpenHistory={() => setIsHistoryOpen(true)} 
+        historyCount={historyList.length} 
+        onOpenDashboard={() => setIsDashboardOpen(true)}
+      />
 
       {/* Main Page Layout */}
       <main className="relative z-10 pt-32 px-6 flex flex-col items-center">
@@ -730,20 +751,33 @@ function HomePage() {
         onClearAll={handleClearAllHistory}
         onDelete={handleDeleteHistoryItem}
       />
+
+      {/* Dashboard Modal */}
+      <DashboardModal
+        isOpen={isDashboardOpen}
+        onClose={() => setIsDashboardOpen(false)}
+        history={historyList}
+        onSelectHistory={handleSelectHistory}
+        onDeleteHistoryItem={handleDeleteHistoryItem}
+        onUpgradeClick={handleUpgradeToPro}
+      />
+
     </div>
   );
 }
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/privacy" element={<PrivacyPolicy />} />
-      <Route path="/terms" element={<TermsAndConditions />} />
-      <Route path="/refund" element={<RefundPolicy />} />
-      <Route path="/shipping" element={<ShippingPolicy />} />
-      <Route path="/contact" element={<ContactUs />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsAndConditions />} />
+        <Route path="/refund" element={<RefundPolicy />} />
+        <Route path="/shipping" element={<ShippingPolicy />} />
+        <Route path="/contact" element={<ContactUs />} />
+      </Routes>
+    </AuthProvider>
   );
 }
 
